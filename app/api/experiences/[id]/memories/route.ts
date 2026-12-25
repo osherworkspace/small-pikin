@@ -25,12 +25,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const mediaKey = body.mediaKey ? String(body.mediaKey) : null;
     const mediaType = body.mediaType ? String(body.mediaType) : null;
     if (mediaType && !["image", "video", "audio"].includes(mediaType)) return Response.json({ error: "Unsupported media type." }, { status: 400 });
+    if (mediaKey && !mediaKey.startsWith("users/" + data.user.id + "/")) return Response.json({ error: "You can only attach media uploaded to your own account." }, { status: 403 });
     const result = await db.query(
       `INSERT INTO memories (id, experience_id, caption, media_object_key, media_type, memory_date, sort_order)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (id) DO UPDATE SET caption = EXCLUDED.caption,
          media_object_key = EXCLUDED.media_object_key, media_type = EXCLUDED.media_type,
          memory_date = EXCLUDED.memory_date, sort_order = EXCLUDED.sort_order, updated_at = now()
+       WHERE memories.experience_id = EXCLUDED.experience_id
        RETURNING id, caption, media_object_key AS "mediaKey", media_type AS "mediaType",
                  memory_date AS "memoryDate", sort_order AS "sortOrder"`,
       [body.memoryId || crypto.randomUUID(), id, caption, mediaKey, mediaType, body.memoryDate || null, Number.isInteger(body.sortOrder) ? body.sortOrder : 0],
