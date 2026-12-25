@@ -41,11 +41,17 @@ export default function ExperienceEditorPage() {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Unable to load your experience.");
         const found = (payload.experiences || []).find((item: Experience) => item.id === activeId);
-        if (active && found) setExperience({
-          ...found,
-          memories: (found.memories || []).map((memory: Memory) => ({ ...memory, image: "" })),
-        });
-        else if (active) setExperience(null);
+        if (active && found) {
+          const memories = await Promise.all((found.memories || []).map(async (memory: Memory) => {
+            if (!memory.mediaKey) return { ...memory, image: "" };
+            try {
+              const media = await fetch("/api/media?key=" + encodeURIComponent(memory.mediaKey));
+              const signed = await media.json();
+              return { ...memory, image: media.ok ? signed.url : "" };
+            } catch { return { ...memory, image: "" }; }
+          }));
+          if (active) setExperience({ ...found, memories });
+        } else if (active) setExperience(null);
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : "Unable to load your experience.");
       } finally { if (active) setLoading(false); }
