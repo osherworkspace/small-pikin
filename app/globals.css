@@ -86,3 +86,7 @@ a { color:inherit; text-decoration:none; }
 .experience-modal-card p { color:#827789; line-height:1.7; font-size:14px; }
 @media(max-width:850px) { .hero-grid{grid-template-columns:1fr;gap:15px}.hero{padding-top:45px}.hero-art{min-height:460px}.feature-grid{grid-template-columns:1fr 1fr}.occasion-grid{grid-template-columns:1fr 1fr}.nav-links{display:none} }
 @media(max-width:520px) { .container{width:min(100% - 32px,1160px)}.nav{height:70px}.nav-actions .btn-quiet{display:none}.hero h1{font-size:48px}.hero-art{min-height:390px}.gallery-card{height:370px}.note-one{left:-3px;top:52px}.note-two{right:-4px;bottom:43px}.feature-grid{grid-template-columns:1fr}.occasion-grid{gap:10px}.occasion{min-height:145px;padding:14px}.cta-panel{padding:38px 22px}.footer-inner{flex-direction:column}.experience-stage{min-height:560px}.experience-topbar{padding:16px}.experience-overlay h1{font-size:24px} }
+
+/* Creator workspace */
+.editor-layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr); gap:34px; align-items:start; }
+@media(max-width:850px) { .editor-layout { grid-template-columns:1fr; } .editor-layout aside { position:static !important; } }
