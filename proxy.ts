@@ -2,7 +2,8 @@ import { auth } from "@/lib/auth/server";
 
 export default auth.middleware({
   loginUrl: "/auth",
-  publicRoutes: ["/", "/s", "/api/health"],
+  // Shared birthday/story experiences must be reachable from their full slug URL.
+  publicRoutes: ["/", "/s", "/s/*", "/api/health"],
 });
 
 export const config = {
