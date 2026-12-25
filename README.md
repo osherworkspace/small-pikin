@@ -8,7 +8,7 @@ Small Pikin is a platform for creating personalized, immersive digital experienc
 
 - `/` — public marketing homepage
 - `/dashboard` — creator dashboard with saved browser drafts
-- `/create` — choose an occasion and start an experience
+- `/create` — choose an occasion and start an experience, including a couples' love story
 - `/create/editor` — add photos and captions, edit the title, preview and save a draft
 - `/s/demo` — interactive 3D gallery sample
 - `/s/[slug]` — shareable experience route foundation
@@ -19,7 +19,7 @@ Small Pikin is a platform for creating personalized, immersive digital experienc
 - React 19
 - Three.js + React Three Fiber + Drei
 - GSAP (planned for timeline-driven experience transitions)
-- Cloud database, authentication and media storage (planned; provider to be finalized before production)
+- Neon Postgres planned for cloud data, authentication and media storage (dedicated Small Pikin project not yet provisioned)
 
 ## Getting started
 
@@ -43,13 +43,15 @@ The marketing homepage and 3D gallery foundation are in place. The creator flow 
 
 **Storage limitation:** drafts and image data are stored in the current browser's local storage. They are not synced across devices and may be cleared if browser data is removed. This is an early creator workflow, not production cloud storage.
 
-Not connected yet: account registration/login, cloud database persistence, scalable media uploads, public publishing, private share links, QR generation, payment/subscriptions and production privacy controls. The public share route remains a sample foundation until publishing is implemented.
+Not connected yet: account registration/login, live cloud database persistence, scalable media uploads, public publishing, private share links, QR generation, payment/subscriptions and production privacy controls. A first SQL schema is available at `database/migrations/0001_initial_schema.sql`; it models owners, private-by-default experiences, couple collaborators, dated memories and revocable share links. It has not yet been applied to a database. The public share route remains a sample foundation until publishing is implemented.
 
 ## Product principles
 
 - Mobile-first and accessible
 - Private by default for unpublished experiences
 - Creator-owned content with explicit sharing controls
+- Couples can preserve a relationship date, invite a partner to contribute, and build a shared memory timeline
+- Share links are revocable and default to view-only; collaboration requires an explicit invite
 - 3D experiences should degrade gracefully on lower-powered devices
 - Never autoplay audio without a clear user action
 - Be clear when a draft is local-only versus securely stored and published
