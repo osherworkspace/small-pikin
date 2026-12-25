@@ -25,7 +25,11 @@ Small Pikin is a platform for creating personalized, immersive digital experienc
 ## Getting started
 
 ```bash
-cp .env.example .env.local # fill in server secrets from Neon
+npm install
+# Pull Neon branch credentials (DATABASE_URL and AWS storage credentials) into .env.local
+neon env pull
+# Add NEON_AUTH_COOKIE_SECRET to .env.local (generate with: openssl rand -base64 32)
+# Confirm NEON_AUTH_BASE_URL is the Small Pikin auth URL shown in .env.example
 npm install
 npm run dev
 ```
