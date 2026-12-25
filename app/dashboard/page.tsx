@@ -68,12 +68,12 @@ export default function DashboardPage() {
         </div>
 
         {loading && <p style={{ color: "#827789", marginTop: 28 }}>Loading your private memories…</p>}{error && <p role="alert" style={{ color: "#a33d50", marginTop: 20 }}>{error}</p>}{!user && !loading && <p style={{ color: "#827789", marginTop: 22 }}>Sign in to see your saved experiences and keep them synced with your account.</p>}{user && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 15, marginTop: 44 }}>
-          <div className="feature-card"><FolderHeart color="#9a6680" /><div style={{ fontSize: 28, fontWeight: 700, marginTop: 18 }}>{experiences.length}</div><strong>Saved experiences</strong><p>Your drafts saved in this browser.</p></div>
+          <div className="feature-card"><FolderHeart color="#9a6680" /><div style={{ fontSize: 28, fontWeight: 700, marginTop: 18 }}>{experiences.length}</div><strong>Saved experiences</strong><p>Stored securely in your account.</p></div>
           <div className="feature-card"><Sparkles color="#9a6680" /><div style={{ fontSize: 28, fontWeight: 700, marginTop: 18 }}>{experiences.reduce((total, item) => total + item.memories.length, 0)}</div><strong>Memory moments</strong><p>Photos and notes added to your stories.</p></div>
           <div className="feature-card"><Clock3 color="#9a6680" /><div style={{ fontSize: 28, fontWeight: 700, marginTop: 18 }}>Anytime</div><strong>Your next story</strong><p>Pick up a draft or start something new.</p></div>
         </div>}
 
-        {user && <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: "48px 0 16px" }}>
+        {user && <><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: "48px 0 16px" }}>
           <div><h2 className="serif" style={{ fontSize: 30, margin: 0 }}>Your experiences</h2><p style={{ color: "#827789", fontSize: 13, margin: "6px 0 0" }}>Continue where your imagination left off.</p></div>
           <span style={{ color: "#9a6680", fontSize: 12 }}>{experiences.length} {experiences.length === 1 ? "draft" : "drafts"}</span>
         </div>
@@ -101,8 +101,7 @@ export default function DashboardPage() {
               </Link>
             ))}
           </div>
-        )}
-        }
+        )}</>}
       </section>
     </main>
   );
