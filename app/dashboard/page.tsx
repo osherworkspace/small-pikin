@@ -12,6 +12,8 @@ type Experience = {
   createdAt: string;
   updatedAt: string;
   memories: { id: string; caption: string; image: string }[];
+  partnerName?: string;
+  relationshipDate?: string;
 };
 
 const occasionNames: Record<string, string> = {
@@ -39,7 +41,7 @@ export default function DashboardPage() {
       <section className="container" style={{ padding: "58px 0 80px" }}>
         <div className="eyebrow">Your creative space</div>
         <h1 className="serif" style={{ fontSize: "clamp(38px,5vw,58px)", margin: "14px 0 10px" }}>Welcome to your little world.</h1>
-        <p style={{ color: "#827789", maxWidth: 540, lineHeight: 1.7 }}>Every experience begins with a person, a story, and a few moments worth keeping. Your drafts are collected here.</p>
+        <p style={{ color: "#827789", maxWidth: 540, lineHeight: 1.7 }}>Every experience begins with a person, a story, and a few moments worth keeping. Save your love story, celebrate your people, and return to your memories whenever you like.</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 26 }}>
           <Link href="/create" className="btn btn-primary"><Plus size={16} /> Create an experience</Link>
           <a href="https://github.com/osherworkspace/small-pikin" target="_blank" rel="noreferrer" className="btn btn-quiet"><ExternalLink size={15} /> Project repository</a>
