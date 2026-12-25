@@ -19,7 +19,7 @@ Small Pikin is a platform for creating personalized, immersive digital experienc
 - React 19
 - Three.js + React Three Fiber + Drei
 - GSAP (planned for timeline-driven experience transitions)
-- Neon Postgres planned for cloud data, authentication and media storage (dedicated Small Pikin project not yet provisioned)
+- Neon Postgres, Neon Auth (Better Auth) and private Neon Object Storage provisioned in the dedicated `small-pikin` project (`aws-eu-central-1`)
 
 ## Getting started
 
@@ -43,7 +43,7 @@ The marketing homepage and 3D gallery foundation are in place. The creator flow 
 
 **Storage limitation:** drafts and image data are stored in the current browser's local storage. They are not synced across devices and may be cleared if browser data is removed. This is an early creator workflow, not production cloud storage.
 
-Not connected yet: account registration/login, live cloud database persistence, scalable media uploads, public publishing, private share links, QR generation, payment/subscriptions and production privacy controls. A first SQL schema is available at `database/migrations/0001_initial_schema.sql`; it models owners, private-by-default experiences, couple collaborators, dated memories and revocable share links. It has not yet been applied to a database. The public share route remains a sample foundation until publishing is implemented.
+Not connected to the web app yet: account registration/login UI, server-side database integration, scalable media upload endpoints, public publishing, private share links, QR generation, payment/subscriptions and production privacy controls. The initial schema at `database/migrations/0001_initial_schema.sql` has been applied to the dedicated Neon database. Neon Auth email/password sign-in is enabled with email OTP verification required. The `small-pikin-media` object-storage bucket is private. App deployment and secret configuration are still required. The public share route remains a sample foundation until publishing is implemented.
 
 ## Product principles
 
