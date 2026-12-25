@@ -13,6 +13,8 @@ type Experience = {
   createdAt: string;
   updatedAt: string;
   memories: Memory[];
+  partnerName?: string;
+  relationshipDate?: string;
 };
 
 const inputStyle: CSSProperties = {
@@ -127,7 +129,7 @@ export default function ExperienceEditorPage() {
           <div>
             <div className="eyebrow">{occasionLabel} · Your story</div>
             <h1 className="serif" style={{ fontSize: "clamp(36px,5vw,54px)", lineHeight: 1.08, margin: "12px 0" }}>Build a little world for {experience.recipient}.</h1>
-            <p style={{ color: "#827789", lineHeight: 1.7, marginBottom: 28 }}>Add the photos and words you want them to remember. You can save your progress as you go.</p>
+            <p style={{ color: "#827789", lineHeight: 1.7, marginBottom: 28 }}>{experience.occasion === "love" ? "Collect your favourite moments as a couple — from the day you met to the little everyday things that make your relationship yours." : "Add the photos and words you want them to remember. You can save your progress as you go."}</p>
 
             <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }} htmlFor="experience-title">Experience title</label>
             <input id="experience-title" style={inputStyle} value={experience.title} onChange={(event) => updateExperience({ title: event.target.value })} />
@@ -158,7 +160,7 @@ export default function ExperienceEditorPage() {
                     <input type="file" accept="image/*" onChange={(event) => handleImage(memory.id, event.target.files?.[0])} style={{ display: "none" }} />
                   </label>
                   <label htmlFor={`caption-${memory.id}`} style={{ display: "block", fontSize: 12, fontWeight: 700, margin: "13px 0 7px" }}>A note for this moment</label>
-                  <textarea id={`caption-${memory.id}`} rows={2} value={memory.caption} onChange={(event) => updateMemory(memory.id, { caption: event.target.value })} placeholder="What makes this memory special?" style={{ ...inputStyle, resize: "vertical" }} />
+                  <textarea id={`caption-${memory.id}`} rows={2} value={memory.caption} onChange={(event) => updateMemory(memory.id, { caption: event.target.value })} placeholder={experience.occasion === "love" ? "What happened that day? Why is this moment special to you both?" : "What makes this memory special?"} style={{ ...inputStyle, resize: "vertical" }} />
                 </article>
               ))}
             </div>
