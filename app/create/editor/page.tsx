@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ArrowLeft, ImagePlus, Plus, Save, Trash2, Heart, Eye } from "lucide-react";
 
 type Memory = { id: string; caption: string; image: string };
@@ -15,7 +15,7 @@ type Experience = {
   memories: Memory[];
 };
 
-const inputStyle: React.CSSProperties = {
+const inputStyle: CSSProperties = {
   width: "100%", padding: "13px 14px", borderRadius: 12,
   border: "1px solid rgba(76,40,95,.16)", background: "#fff",
   color: "#382a40", outlineColor: "#9a6680", font: "inherit",
@@ -153,7 +153,7 @@ export default function ExperienceEditorPage() {
                     <strong style={{ fontSize: 13 }}>Moment {index + 1}</strong>
                     <button type="button" onClick={() => removeMemory(memory.id)} aria-label={`Remove moment ${index + 1}`} style={{ border: 0, background: "transparent", color: "#a16b7f", cursor: "pointer" }}><Trash2 size={16} /></button>
                   </div>
-                  <label style={{ display: "block", cursor: "pointer", borderRadius: 13, overflow: "hidden", background: "#f8f0f2", minHeight: 130, display: "grid", placeItems: "center" }}>
+                  <label style={{ cursor: "pointer", borderRadius: 13, overflow: "hidden", background: "#f8f0f2", minHeight: 130, display: "grid", placeItems: "center" }}>
                     {memory.image ? <img src={memory.image} alt={memory.caption || `Memory ${index + 1}`} style={{ width: "100%", maxHeight: 260, objectFit: "cover" }} /> : <span style={{ color: "#8d5576", fontSize: 13 }}><ImagePlus size={17} style={{ verticalAlign: "middle", marginRight: 7 }} /> Choose a photo</span>}
                     <input type="file" accept="image/*" onChange={(event) => handleImage(memory.id, event.target.files?.[0])} style={{ display: "none" }} />
                   </label>
