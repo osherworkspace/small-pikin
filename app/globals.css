@@ -121,3 +121,38 @@ a { color:inherit; text-decoration:none; }
 .fauxeeyah-adventure-card button{border:0;border-radius:999px;padding:13px 20px;background:#512c61;color:white;font-weight:700;box-shadow:0 8px 22px #512c6135}
 .fauxeeyah-adventure-tip{position:absolute;z-index:2;bottom:15px;left:0;right:0;text-align:center;color:#fff1e5;font-size:9px;letter-spacing:.16em;text-shadow:0 1px 8px #35213b}
 @media(max-width:650px){.fauxeeyah-adventure{height:calc(100dvh - 72px);min-height:590px}.fauxeeyah-adventure-top{top:12px;left:12px;right:12px;font-size:8px}.fauxeeyah-adventure-top button{padding:9px 11px;font-size:11px}.fauxeeyah-adventure-card{bottom:45px;padding:18px 17px}.fauxeeyah-adventure-tip{bottom:14px}}
+
+
+/* Original romantic birthday story */
+.fauxeeyah-original{position:relative;min-height:calc(100vh - 82px);overflow:hidden;padding:90px 7vw 70px;background:radial-gradient(ellipse at 50% 15%,#51304f 0%,#24162f 54%,#120d20 100%);color:#fff5ed}
+.fauxeeyah-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fauxeeyah-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe8d4;box-shadow:0 0 12px 2px #f6c6d8;animation:fauxStarBlink 3.5s ease-in-out infinite}
+.fauxeeyah-original-top{position:absolute;z-index:3;top:20px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center;color:#e9c8d7;font-size:10px;letter-spacing:.18em}
+.fauxeeyah-original-top b{color:#f7d4a9}
+.fauxeeyah-original-top button,.fauxeeyah-memory-actions button{border:1px solid #f3d7df66;border-radius:999px;padding:11px 17px;color:#fff4ed;background:#ffffff12;cursor:pointer;backdrop-filter:blur(12px)}
+.fauxeeyah-original-welcome{position:relative;z-index:1;min-height:650px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:45px 16px}
+.fauxeeyah-orbit{font-size:26px;color:#f6c8d8;letter-spacing:.5em;text-shadow:0 0 30px #f3a9c8;animation:fauxFloat 4s ease-in-out infinite}
+.fauxeeyah-original-welcome h1{margin:16px 0;font:500 clamp(54px,8vw,94px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:-.045em}
+.fauxeeyah-original-welcome h1 em,.fauxeeyah-memory-copy h1 em{color:#f2b8cf;font-weight:500}
+.fauxeeyah-intro{max-width:440px;color:#ddcbd9;font-size:14px;line-height:1.9}
+.fauxeeyah-kicker{color:#e9bfd0;font-size:10px;letter-spacing:.24em;text-transform:uppercase}
+.fauxeeyah-open-letter{margin-top:23px;padding:15px 24px;border:1px solid #f6d9dc88;border-radius:999px;background:linear-gradient(110deg,#f7d9c2,#f0b8ce);color:#432743;font-weight:700;cursor:pointer;box-shadow:0 12px 38px #e6a8c333}
+.fauxeeyah-open-letter span{margin-left:9px}
+.fauxeeyah-sealed-envelope{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:46px;color:#f0c7d6}
+.fauxeeyah-sealed-envelope span{font-size:36px;animation:fauxPulse 2.3s infinite}
+.fauxeeyah-sealed-envelope small{font-size:8px;letter-spacing:.24em}
+.fauxeeyah-original-memory{position:relative;z-index:1;min-height:650px;max-width:1120px;margin:auto;display:grid;grid-template-columns:1fr .85fr;gap:7vw;align-items:center;padding:28px 0}
+.fauxeeyah-memory-copy h1{margin:17px 0;font:500 clamp(42px,5.5vw,70px)/1.08 'Playfair Display',Georgia,serif;letter-spacing:-.04em}
+.fauxeeyah-memory-copy>p{max-width:490px;color:#e0cfdd;font-size:14px;line-height:1.95}
+.fauxeeyah-memory-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:26px}
+.fauxeeyah-memory-actions button:first-child{border:0;background:linear-gradient(110deg,#f7d9c2,#f0b8ce);color:#432743;font-weight:700}
+.fauxeeyah-signoff{margin-top:32px;color:#e8bfd0;font:italic 18px Georgia,serif}
+.fauxeeyah-signoff span{color:#f4aeca}
+.fauxeeyah-portrait-frame{position:relative;margin:0 auto;width:min(100%,390px);padding:12px 12px 40px;border:1px solid #f6d9dc77;border-radius:220px 220px 18px 18px;background:linear-gradient(145deg,#fff4e51c,#f4c4d51a);box-shadow:0 24px 90px #07040d88}
+.fauxeeyah-portrait-frame img{display:block;width:100%;height:min(66vh,590px);min-height:400px;object-fit:cover;object-position:center 22%;border-radius:210px 210px 10px 10px}
+.fauxeeyah-portrait-frame figcaption{position:absolute;bottom:13px;left:0;right:0;text-align:center;color:#f2cbd9;font:italic 13px Georgia,serif}
+.fauxeeyah-photo-glow{position:absolute;inset:-25px;border-radius:50%;background:#d68eae22;filter:blur(35px);z-index:-1}
+.fauxeeyah-floating-hearts{position:absolute;bottom:10px;left:10%;color:#f4b8d0;letter-spacing:1em;opacity:.7;animation:fauxFloat 5s ease-in-out infinite}
+.fauxeeyah-original-foot{position:absolute;z-index:2;bottom:17px;left:0;right:0;text-align:center;color:#bfa5bb;font-size:8px;letter-spacing:.25em}
+@keyframes fauxStarBlink{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+@media(max-width:760px){.fauxeeyah-original{padding:78px 20px 65px;min-height:calc(100dvh - 72px)}.fauxeeyah-original-top{top:14px;left:14px;right:14px;font-size:8px}.fauxeeyah-original-top button{padding:9px 11px;font-size:10px}.fauxeeyah-original-welcome{min-height:calc(100dvh - 180px)}.fauxeeyah-original-memory{grid-template-columns:1fr;gap:34px;padding:45px 0}.fauxeeyah-memory-copy{text-align:center}.fauxeeyah-memory-copy>p{margin:0 auto}.fauxeeyah-memory-actions{justify-content:center}.fauxeeyah-portrait-frame{width:min(78vw,330px)}.fauxeeyah-portrait-frame img{height:440px;min-height:0}.fauxeeyah-floating-hearts{display:none}}
