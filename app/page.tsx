@@ -36,7 +36,7 @@ export default function HomePage() {
           <a href="#features">Features</a>
         </nav>
         <div className="nav-actions">
-          <Link className="btn btn-quiet" href="/dashboard">Sign in</Link>
+          <Link className="btn btn-quiet" href="/auth">Sign in</Link>
           <Link className="btn btn-primary" href="/create">Create a surprise <ArrowRight size={15} /></Link>
         </div>
       </header>
