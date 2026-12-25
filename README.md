@@ -7,8 +7,9 @@ Small Pikin is a platform for creating personalized, immersive digital experienc
 ## Routes
 
 - `/` — public marketing homepage
-- `/dashboard` — creator dashboard starter
-- `/create` — first step of the experience creation flow
+- `/dashboard` — creator dashboard with saved browser drafts
+- `/create` — choose an occasion and start an experience
+- `/create/editor` — add photos and captions, edit the title, preview and save a draft
 - `/s/demo` — interactive 3D gallery sample
 - `/s/[slug]` — shareable experience route foundation
 
@@ -18,7 +19,7 @@ Small Pikin is a platform for creating personalized, immersive digital experienc
 - React 19
 - Three.js + React Three Fiber + Drei
 - GSAP (planned for timeline-driven experience transitions)
-- Supabase (planned for authentication, database and media storage)
+- Cloud database, authentication and media storage (planned; provider to be finalized before production)
 
 ## Getting started
 
@@ -31,9 +32,18 @@ Open http://localhost:3000.
 
 ## Current implementation status
 
-The first foundation includes a responsive marketing homepage, a starter creator dashboard, an occasion selection form and an interactive 3D gallery preview. The current create flow is not yet persisted; the 3D gallery uses sample frames and placeholder content.
+The marketing homepage and 3D gallery foundation are in place. The creator flow now supports:
+- Choosing an occasion and naming the recipient
+- Creating a draft in the browser
+- Adding multiple memory moments
+- Uploading image files up to 1.5 MB each
+- Writing a caption for each moment
+- Seeing a live story preview
+- Saving and reopening drafts from the dashboard
 
-Not connected yet: authentication, database persistence, media uploads, real creator editing, publishing, QR generation, privacy controls and production storage.
+**Storage limitation:** drafts and image data are stored in the current browser's local storage. They are not synced across devices and may be cleared if browser data is removed. This is an early creator workflow, not production cloud storage.
+
+Not connected yet: account registration/login, cloud database persistence, scalable media uploads, public publishing, private share links, QR generation, payment/subscriptions and production privacy controls. The public share route remains a sample foundation until publishing is implemented.
 
 ## Product principles
 
@@ -42,3 +52,4 @@ Not connected yet: authentication, database persistence, media uploads, real cre
 - Creator-owned content with explicit sharing controls
 - 3D experiences should degrade gracefully on lower-powered devices
 - Never autoplay audio without a clear user action
+- Be clear when a draft is local-only versus securely stored and published
