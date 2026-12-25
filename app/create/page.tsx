@@ -32,29 +32,24 @@ export default function CreatePage() {
   const [partnerName, setPartnerName] = useState("");
   const [relationshipDate, setRelationshipDate] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function startCreating() {
+  async function startCreating() {
+    setBusy(true); setError("");
     try {
-      const existing = JSON.parse(localStorage.getItem("small-pikin:experiences") || "[]") as Experience[];
-      const now = new Date().toISOString();
-      const experience: Experience = {
-        id: crypto.randomUUID(),
-        occasion,
-        recipient: recipient.trim(),
-        title: title.trim(),
-        createdAt: now,
-        updatedAt: now,
-        memories: [],
-        ...(occasion === "love" ? { partnerName: partnerName.trim(), relationshipDate } : {}),
-      };
-      localStorage.setItem("small-pikin:experiences", JSON.stringify([experience, ...existing]));
-      localStorage.setItem("small-pikin:active-experience", experience.id);
+      const response = await fetch("/api/experiences", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ occasion, recipient: recipient.trim(), title: title.trim(), partnerName, relationshipDate }),
+      });
+      const payload = await response.json();
+      if (response.status === 401) { router.push("/auth"); return; }
+      if (!response.ok) throw new Error(payload.error || "We couldn't create your experience.");
+      localStorage.setItem("small-pikin:active-experience", payload.experience.id);
       router.push("/create/editor");
-    } catch {
-      setError("We couldn't save this draft in your browser. Please check your browser storage and try again.");
-    }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to create your experience.");
+    } finally { setBusy(false); }
   }
-
   return (
     <main style={{ minHeight: "100vh", background: "#fffaf7" }}>
       <header className="container nav">
@@ -98,11 +93,11 @@ export default function CreatePage() {
         {error && <p role="alert" style={{ color: "#a33d50", fontSize: 13, marginTop: 16 }}>{error}</p>}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: 30, flexWrap: "wrap" }}>
           <Link href="/dashboard" className="btn btn-quiet"><ArrowLeft size={15} /> Cancel</Link>
-          <button type="button" className="btn btn-primary" disabled={!recipient.trim() || !title.trim()} onClick={startCreating} style={{ opacity: !recipient.trim() || !title.trim() ? .5 : 1 }}>
-            Continue to editor <ArrowRight size={15} />
+          <button type="button" className="btn btn-primary" disabled={busy || !recipient.trim() || !title.trim()} onClick={startCreating} style={{ opacity: !recipient.trim() || !title.trim() ? .5 : 1 }}>
+            {busy ? "Creating…" : "Continue to editor"} <ArrowRight size={15} />
           </button>
         </div>
-        <p style={{ color: "#9a8d9b", fontSize: 11, marginTop: 18 }}>Your draft is saved in this browser for now. Cloud accounts and cross-device syncing will be added in a later phase.</p>
+        <p style={{ color: "#9a8d9b", fontSize: 11, marginTop: 18 }}>Your experience is saved to your Small Pikin account. Add your memories next.</p>
       </section>
     </main>
   );
