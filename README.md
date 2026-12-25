@@ -4,21 +4,20 @@
 
 Small Pikin is a platform for creating personalized, immersive digital experiences for birthdays, anniversaries, love stories, graduations, family memories and other meaningful moments.
 
-## Product areas
+## Routes
 
-- Marketing website
-- Creator dashboard
-- Experience creation flow
-- Experience editor (planned)
-- Immersive 3D viewer (planned)
-- Shareable links and QR codes (planned)
+- `/` — public marketing homepage
+- `/dashboard` — creator dashboard starter
+- `/create` — first step of the experience creation flow
+- `/s/demo` — interactive 3D gallery sample
+- `/s/[slug]` — shareable experience route foundation
 
 ## Stack
 
 - Next.js App Router + TypeScript
-- React
-- Three.js / React Three Fiber
-- GSAP
+- React 19
+- Three.js + React Three Fiber + Drei
+- GSAP (planned for timeline-driven experience transitions)
 - Supabase (planned for authentication, database and media storage)
 
 ## Getting started
@@ -32,7 +31,9 @@ Open http://localhost:3000.
 
 ## Current implementation status
 
-The repository currently contains the responsive marketing homepage, a starter dashboard and the first step of the experience creation flow. These screens are a frontend foundation; authentication, persistence, media upload, publishing, QR generation and the full 3D viewer are not connected yet.
+The first foundation includes a responsive marketing homepage, a starter creator dashboard, an occasion selection form and an interactive 3D gallery preview. The current create flow is not yet persisted; the 3D gallery uses sample frames and placeholder content.
+
+Not connected yet: authentication, database persistence, media uploads, real creator editing, publishing, QR generation, privacy controls and production storage.
 
 ## Product principles
 
