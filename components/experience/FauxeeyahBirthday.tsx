@@ -90,7 +90,7 @@ export default function FauxeeyahBirthday() {
           </div>
           <figure className="fauxeeyah-portrait-frame">
             <div className="fauxeeyah-photo-glow" />
-            <img src="/fauxeeyah-birthday.webp" alt="Fauxeeyah in her beautiful red floral outfit" />
+            <img src="/fauxeeyah-birthday.jpg" alt="Fauxeeyah in her beautiful red floral outfit" />
             <figcaption>One of a kind · Always beautiful</figcaption>
           </figure>
           <div className="fauxeeyah-floating-hearts" aria-hidden="true">♡　✦　♡　✧　♡</div>
