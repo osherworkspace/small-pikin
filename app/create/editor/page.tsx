@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ArrowLeft, ImagePlus, Plus, Save, Trash2, Heart, Eye } from "lucide-react";
 
-type Memory = { id: string; caption: string; image: string };
+type Memory = { id: string; caption: string; image: string; mediaKey?: string | null; mediaType?: string | null; memoryDate?: string | null; sortOrder?: number };
 type Experience = {
   id: string;
   occasion: string;
@@ -28,17 +28,30 @@ export default function ExperienceEditorPage() {
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("Your changes are not saved yet.");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    try {
-      const activeId = localStorage.getItem("small-pikin:active-experience");
-      const items = JSON.parse(localStorage.getItem("small-pikin:experiences") || "[]") as Experience[];
-      setExperience(items.find((item) => item.id === activeId) || null);
-    } catch {
-      setError("We couldn't read your saved draft from this browser.");
-    } finally {
-      setLoading(false);
+    let active = true;
+    async function loadExperience() {
+      try {
+        const activeId = localStorage.getItem("small-pikin:active-experience");
+        if (!activeId) { setExperience(null); return; }
+        const response = await fetch("/api/experiences");
+        if (response.status === 401) { window.location.href = "/auth"; return; }
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Unable to load your experience.");
+        const found = (payload.experiences || []).find((item: Experience) => item.id === activeId);
+        if (active && found) setExperience({
+          ...found,
+          memories: (found.memories || []).map((memory: Memory) => ({ ...memory, image: "" })),
+        });
+        else if (active) setExperience(null);
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : "Unable to load your experience.");
+      } finally { if (active) setLoading(false); }
     }
+    loadExperience();
+    return () => { active = false; };
   }, []);
 
   const memoryCount = experience?.memories.length ?? 0;
@@ -54,7 +67,7 @@ export default function ExperienceEditorPage() {
 
   function addMemory() {
     if (!experience) return;
-    updateExperience({ memories: [...experience.memories, { id: crypto.randomUUID(), caption: "", image: "" }] });
+    updateExperience({ memories: [...experience.memories, { id: crypto.randomUUID(), caption: "", image: "", sortOrder: experience.memories.length }] });
   }
 
   function updateMemory(id: string, patch: Partial<Memory>) {
@@ -74,7 +87,7 @@ export default function ExperienceEditorPage() {
       return;
     }
     if (file.size > 1.5 * 1024 * 1024) {
-      setError("Please use an image smaller than 1.5 MB for this browser-saved version.");
+      setError("Please use an image smaller than 8 MB.");
       return;
     }
     const reader = new FileReader();
@@ -86,18 +99,48 @@ export default function ExperienceEditorPage() {
     reader.readAsDataURL(file);
   }
 
-  function saveDraft() {
-    if (!experience) return;
+  async function saveDraft() {
+    if (!experience || saving) return;
+    setSaving(true); setError(""); setStatus("Saving to your account…");
     try {
-      const items = JSON.parse(localStorage.getItem("small-pikin:experiences") || "[]") as Experience[];
-      const saved = { ...experience, updatedAt: new Date().toISOString() };
-      localStorage.setItem("small-pikin:experiences", JSON.stringify(items.map((item) => item.id === saved.id ? saved : item)));
+      const updated = await fetch(`/api/experiences/${experience.id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: experience.title }),
+      });
+      const updatePayload = await updated.json();
+      if (!updated.ok) throw new Error(updatePayload.error || "Unable to save the experience title.");
+
+      const savedMemories: Memory[] = [];
+      for (let index = 0; index < experience.memories.length; index++) {
+        const memory = experience.memories[index];
+        let mediaKey = memory.mediaKey || null;
+        if (memory.image.startsWith("data:") && !mediaKey) {
+          const blob = await (await fetch(memory.image)).blob();
+          const presign = await fetch("/api/uploads/presign", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contentType: blob.type, size: blob.size }),
+          });
+          const signed = await presign.json();
+          if (!presign.ok) throw new Error(signed.error || "Unable to prepare this photo upload.");
+          const uploaded = await fetch(signed.uploadUrl, { method: "PUT", headers: signed.headers, body: blob });
+          if (!uploaded.ok) throw new Error("A photo could not be uploaded. Please try again.");
+          mediaKey = signed.key;
+        }
+        const response = await fetch(`/api/experiences/${experience.id}/memories`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ memoryId: memory.id, caption: memory.caption, mediaKey, mediaType: mediaKey ? "image" : null, sortOrder: index }),
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Unable to save a memory.");
+        savedMemories.push({ ...memory, mediaKey, mediaType: mediaKey ? "image" : null });
+      }
+      const saved = { ...experience, memories: savedMemories, updatedAt: new Date().toISOString() };
       setExperience(saved);
-      setStatus("Saved in this browser");
-      setError("");
-    } catch {
-      setError("Your browser storage is full. Try removing a large image and saving again.");
-    }
+      setStatus("Saved securely to your account");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save your experience.");
+      setStatus("Not all changes were saved");
+    } finally { setSaving(false); }
   }
 
   if (loading) return <main className="container" style={{ padding: 60 }}>Opening your little world…</main>;
@@ -119,7 +162,7 @@ export default function ExperienceEditorPage() {
         <Link href="/dashboard" className="brand"><span className="brand-mark">s</span><span>small pikin<span style={{ color: "#b16e8d" }}>.</span></span></Link>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <span style={{ color: "#8d7e8d", fontSize: 12 }}>{status}</span>
-          <button className="btn btn-primary" type="button" onClick={saveDraft}><Save size={15} /> Save draft</button>
+          <button className="btn btn-primary" type="button" onClick={saveDraft} disabled={saving}><Save size={15} /> {saving ? "Saving…" : "Save draft"}</button>
         </div>
       </header>
 
@@ -165,7 +208,7 @@ export default function ExperienceEditorPage() {
               ))}
             </div>
             {error && <p role="alert" style={{ color: "#a33d50", fontSize: 13, marginTop: 16 }}>{error}</p>}
-            <button type="button" className="btn btn-primary" onClick={saveDraft} style={{ marginTop: 22 }}><Save size={15} /> Save my progress</button>
+            <button type="button" className="btn btn-primary" onClick={saveDraft} disabled={saving} style={{ marginTop: 22 }}><Save size={15} /> {saving ? "Saving…" : "Save my progress"}</button>
           </div>
 
           <aside style={{ position: "sticky", top: 22 }}>
@@ -179,7 +222,7 @@ export default function ExperienceEditorPage() {
                 {experience.memories[0]?.image ? <img src={experience.memories[0].image} alt="First memory preview" style={{ width: "100%", height: 150, objectFit: "cover", borderRadius: 13 }} /> : <div style={{ height: 150, border: "1px dashed rgba(73,52,74,.25)", borderRadius: 13, display: "grid", placeItems: "center", color: "#9a6680" }}><Heart size={28} /></div>}
                 <p style={{ fontFamily: "Georgia,serif", fontStyle: "italic", fontSize: 15, margin: "14px 0 0" }}>{experience.memories[0]?.caption || "A collection of moments to treasure."}</p>
               </div>
-              <p style={{ color: "#eadbe4", fontSize: 12, lineHeight: 1.6, margin: "16px 2px 2px" }}>This preview updates as you edit. Publishing and shareable public pages will be connected after cloud storage and accounts are in place.</p>
+              <p style={{ color: "#eadbe4", fontSize: 12, lineHeight: 1.6, margin: "16px 2px 2px" }}>This preview updates as you edit. Your saved title, captions and photos are stored in your account. Publishing and share links are the next step.</p>
             </div>
           </aside>
         </div>
