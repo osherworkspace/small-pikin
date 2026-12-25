@@ -92,7 +92,7 @@ export default function ExperienceEditorPage() {
       setError("Please choose an image file.");
       return;
     }
-    if (file.size > 1.5 * 1024 * 1024) {
+    if (file.size > 8 * 1024 * 1024) {
       setError("Please use an image smaller than 8 MB.");
       return;
     }
@@ -122,15 +122,12 @@ export default function ExperienceEditorPage() {
         let mediaKey = memory.mediaKey || null;
         if (memory.image.startsWith("data:") && !mediaKey) {
           const blob = await (await fetch(memory.image)).blob();
-          const presign = await fetch("/api/uploads/presign", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contentType: blob.type, size: blob.size }),
-          });
-          const signed = await presign.json();
-          if (!presign.ok) throw new Error(signed.error || "Unable to prepare this photo upload.");
-          const uploaded = await fetch(signed.uploadUrl, { method: "PUT", headers: signed.headers, body: blob });
-          if (!uploaded.ok) throw new Error("A photo could not be uploaded. Please try again.");
-          mediaKey = signed.key;
+          const formData = new FormData();
+          formData.append("file", blob, `memory-${index + 1}`);
+          const uploaded = await fetch("/api/uploads", { method: "POST", body: formData });
+          const uploadPayload = await uploaded.json();
+          if (!uploaded.ok) throw new Error(uploadPayload.error || "A photo could not be uploaded. Please try again.");
+          mediaKey = uploadPayload.key;
         }
         const response = await fetch(`/api/experiences/${experience.id}/memories`, {
           method: "POST", headers: { "Content-Type": "application/json" },
