@@ -123,7 +123,7 @@ export default function ExperienceEditorPage() {
 
       <section className="container" style={{ maxWidth: 1120, padding: "38px 0 80px" }}>
         <Link href="/create" className="btn btn-quiet" style={{ display: "inline-flex", marginBottom: 24 }}><ArrowLeft size={15} /> Start another</Link>
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.05fr) minmax(280px,.95fr)", gap: 34, alignItems: "start" }}>
+        <div className="editor-layout">
           <div>
             <div className="eyebrow">{occasionLabel} · Your story</div>
             <h1 className="serif" style={{ fontSize: "clamp(36px,5vw,54px)", lineHeight: 1.08, margin: "12px 0" }}>Build a little world for {experience.recipient}.</h1>
