@@ -57,7 +57,7 @@ export default function HomePage() {
             </div>
             <div className="trust-line">
               <div className="avatar-stack"><span /><span /><span /><span /></div>
-              Made for birthdays, love stories and life's little milestones
+              Made for couples, families, birthdays and life's little milestones
             </div>
           </div>
 
@@ -117,7 +117,7 @@ export default function HomePage() {
         </div>
         <div className="occasion-grid">
           <div className="occasion"><PartyPopper size={21} /><strong>Birthdays</strong><span>Make their day unforgettable</span></div>
-          <div className="occasion"><Heart size={21} /><strong>Love stories</strong><span>Give your feelings a world</span></div>
+          <div className="occasion"><Heart size={21} /><strong>Love stories</strong><span>Save your story together</span></div>
           <div className="occasion"><GraduationCap size={21} /><strong>Graduations</strong><span>Celebrate every milestone</span></div>
           <div className="occasion"><UsersRound size={21} /><strong>Family & friends</strong><span>Keep the memories close</span></div>
         </div>
@@ -131,7 +131,7 @@ export default function HomePage() {
           </div>
           <div className="feature-grid">
             <article className="feature-card"><div className="feature-icon"><Sparkles size={20} /></div><h3>Immersive 3D spaces</h3><p>Let them explore a gallery, celebration room or a world designed around your message.</p></article>
-            <article className="feature-card"><div className="feature-icon"><Gift size={20} /></div><h3>Personal reveals</h3><p>Unlock letters, photo moments and a final surprise as they explore.</p></article>
+            <article className="feature-card"><div className="feature-icon"><Gift size={20} /></div><h3>Love notes & milestones</h3><p>Keep anniversary dates, first-meeting stories, heartfelt letters and little promises together in one place.</p></article>
             <article className="feature-card"><div className="feature-icon"><ShieldCheck size={20} /></div><h3>Your story stays yours</h3><p>Choose how each experience is shared, with private links and optional access protection.</p></article>
           </div>
         </div>
@@ -149,7 +149,7 @@ export default function HomePage() {
       <footer className="footer">
         <div className="container footer-inner">
           <Brand />
-          <span>Every memory deserves its own world.</span>
+          <span>Every memory deserves its own world — together.</span>
           <span>© {new Date().getFullYear()} Small Pikin</span>
         </div>
       </footer>
