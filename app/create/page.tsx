@@ -20,6 +20,8 @@ type Experience = {
   createdAt: string;
   updatedAt: string;
   memories: { id: string; caption: string; image: string }[];
+  partnerName?: string;
+  relationshipDate?: string;
 };
 
 export default function CreatePage() {
@@ -27,6 +29,8 @@ export default function CreatePage() {
   const [occasion, setOccasion] = useState("birthday");
   const [recipient, setRecipient] = useState("");
   const [title, setTitle] = useState("");
+  const [partnerName, setPartnerName] = useState("");
+  const [relationshipDate, setRelationshipDate] = useState("");
   const [error, setError] = useState("");
 
   function startCreating() {
@@ -41,6 +45,7 @@ export default function CreatePage() {
         createdAt: now,
         updatedAt: now,
         memories: [],
+        ...(occasion === "love" ? { partnerName: partnerName.trim(), relationshipDate } : {}),
       };
       localStorage.setItem("small-pikin:experiences", JSON.stringify([experience, ...existing]));
       localStorage.setItem("small-pikin:active-experience", experience.id);
@@ -59,7 +64,7 @@ export default function CreatePage() {
       <section className="container" style={{ maxWidth: 820, padding: "48px 0 90px" }}>
         <div className="eyebrow"><Sparkles size={13} style={{ display: "inline", marginRight: 6 }} /> Let's make something meaningful</div>
         <h1 className="serif" style={{ fontSize: "clamp(38px,5vw,56px)", margin: "13px 0" }}>Who are we celebrating?</h1>
-        <p style={{ color: "#827789", lineHeight: 1.7 }}>Start with the person and the occasion. Next, you'll add the photos and little moments that make the story yours.</p>
+        <p style={{ color: "#827789", lineHeight: 1.7 }}>Start with the person and the occasion. For a love story, you can add both names and the date your journey began. Then collect the photos and moments that make it yours.</p>
 
         <h2 style={{ fontSize: 15, margin: "36px 0 14px" }}>Choose an occasion</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 12 }}>
@@ -72,6 +77,17 @@ export default function CreatePage() {
           ))}
         </div>
 
+
+        {occasion === "love" && (
+          <div style={{ display: "grid", gap: 9, marginTop: 26, padding: 20, borderRadius: 18, background: "#f8edf1", border: "1px solid rgba(141,85,118,.15)" }}>
+            <div style={{ color: "#8d5576", fontSize: 11, fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase" }}>A story made for two</div>
+            <label htmlFor="partner" style={{ fontSize: 13, fontWeight: 700 }}>Your name (optional)</label>
+            <input id="partner" value={partnerName} onChange={(e) => setPartnerName(e.target.value)} placeholder="Your name" style={{ padding: "14px 15px", borderRadius: 12, border: "1px solid rgba(76,40,95,.17)", background: "#fff", color: "#211a2b" }} />
+            <label htmlFor="relationship-date" style={{ fontSize: 13, fontWeight: 700, marginTop: 5 }}>Your special date (optional)</label>
+            <input id="relationship-date" type="date" value={relationshipDate} onChange={(e) => setRelationshipDate(e.target.value)} style={{ padding: "14px 15px", borderRadius: 12, border: "1px solid rgba(76,40,95,.17)", background: "#fff", color: "#211a2b" }} />
+            <p style={{ color: "#8d5576", fontSize: 11, margin: "2px 0 0", lineHeight: 1.6 }}>Add your anniversary or the day your story began. You can leave these details blank.</p>
+          </div>
+        )}
         <div style={{ display: "grid", gap: 9, marginTop: 30 }}>
           <label htmlFor="recipient" style={{ fontSize: 13, fontWeight: 700 }}>Recipient's name</label>
           <input id="recipient" value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Who is this surprise for?" style={{ padding: "15px 16px", borderRadius: 12, border: "1px solid rgba(76,40,95,.17)", background: "#fff", color: "#211a2b", outlineColor: "#9a6680" }} />
