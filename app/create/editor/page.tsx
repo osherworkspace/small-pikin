@@ -1,0 +1,187 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ImagePlus, Plus, Save, Trash2, Heart, Eye } from "lucide-react";
+
+type Memory = { id: string; caption: string; image: string };
+type Experience = {
+  id: string;
+  occasion: string;
+  recipient: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  memories: Memory[];
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%", padding: "13px 14px", borderRadius: 12,
+  border: "1px solid rgba(76,40,95,.16)", background: "#fff",
+  color: "#382a40", outlineColor: "#9a6680", font: "inherit",
+};
+
+export default function ExperienceEditorPage() {
+  const [experience, setExperience] = useState<Experience | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState("Your changes are not saved yet.");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    try {
+      const activeId = localStorage.getItem("small-pikin:active-experience");
+      const items = JSON.parse(localStorage.getItem("small-pikin:experiences") || "[]") as Experience[];
+      setExperience(items.find((item) => item.id === activeId) || null);
+    } catch {
+      setError("We couldn't read your saved draft from this browser.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const memoryCount = experience?.memories.length ?? 0;
+  const occasionLabel = useMemo(() => {
+    const labels: Record<string, string> = { birthday: "Birthday", love: "Love story", graduation: "Graduation", family: "Family & friends" };
+    return experience ? labels[experience.occasion] || "A special moment" : "";
+  }, [experience]);
+
+  function updateExperience(patch: Partial<Experience>) {
+    setExperience((current) => current ? { ...current, ...patch } : current);
+    setStatus("Unsaved changes");
+  }
+
+  function addMemory() {
+    if (!experience) return;
+    updateExperience({ memories: [...experience.memories, { id: crypto.randomUUID(), caption: "", image: "" }] });
+  }
+
+  function updateMemory(id: string, patch: Partial<Memory>) {
+    if (!experience) return;
+    updateExperience({ memories: experience.memories.map((memory) => memory.id === id ? { ...memory, ...patch } : memory) });
+  }
+
+  function removeMemory(id: string) {
+    if (!experience) return;
+    updateExperience({ memories: experience.memories.filter((memory) => memory.id !== id) });
+  }
+
+  function handleImage(id: string, file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file.");
+      return;
+    }
+    if (file.size > 1.5 * 1024 * 1024) {
+      setError("Please use an image smaller than 1.5 MB for this browser-saved version.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      updateMemory(id, { image: String(reader.result || "") });
+      setError("");
+    };
+    reader.onerror = () => setError("This image couldn't be loaded. Please try another one.");
+    reader.readAsDataURL(file);
+  }
+
+  function saveDraft() {
+    if (!experience) return;
+    try {
+      const items = JSON.parse(localStorage.getItem("small-pikin:experiences") || "[]") as Experience[];
+      const saved = { ...experience, updatedAt: new Date().toISOString() };
+      localStorage.setItem("small-pikin:experiences", JSON.stringify(items.map((item) => item.id === saved.id ? saved : item)));
+      setExperience(saved);
+      setStatus("Saved in this browser");
+      setError("");
+    } catch {
+      setError("Your browser storage is full. Try removing a large image and saving again.");
+    }
+  }
+
+  if (loading) return <main className="container" style={{ padding: 60 }}>Opening your little world…</main>;
+
+  if (!experience) return (
+    <main style={{ minHeight: "100vh", background: "#fffaf7" }}>
+      <section className="container" style={{ maxWidth: 680, padding: "100px 0" }}>
+        <div className="eyebrow">Small Pikin creator</div>
+        <h1 className="serif" style={{ fontSize: 42 }}>No active draft found.</h1>
+        <p style={{ color: "#827789", lineHeight: 1.7 }}>Start a new experience first, and we'll bring you straight back to the editor.</p>
+        <Link href="/create" className="btn btn-primary" style={{ display: "inline-flex", marginTop: 16 }}>Create an experience</Link>
+      </section>
+    </main>
+  );
+
+  return (
+    <main style={{ minHeight: "100vh", background: "#fffaf7", color: "#382a40" }}>
+      <header className="container nav" style={{ borderBottom: "1px solid rgba(76,40,95,.08)" }}>
+        <Link href="/dashboard" className="brand"><span className="brand-mark">s</span><span>small pikin<span style={{ color: "#b16e8d" }}>.</span></span></Link>
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <span style={{ color: "#8d7e8d", fontSize: 12 }}>{status}</span>
+          <button className="btn btn-primary" type="button" onClick={saveDraft}><Save size={15} /> Save draft</button>
+        </div>
+      </header>
+
+      <section className="container" style={{ maxWidth: 1120, padding: "38px 0 80px" }}>
+        <Link href="/create" className="btn btn-quiet" style={{ display: "inline-flex", marginBottom: 24 }}><ArrowLeft size={15} /> Start another</Link>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.05fr) minmax(280px,.95fr)", gap: 34, alignItems: "start" }}>
+          <div>
+            <div className="eyebrow">{occasionLabel} · Your story</div>
+            <h1 className="serif" style={{ fontSize: "clamp(36px,5vw,54px)", lineHeight: 1.08, margin: "12px 0" }}>Build a little world for {experience.recipient}.</h1>
+            <p style={{ color: "#827789", lineHeight: 1.7, marginBottom: 28 }}>Add the photos and words you want them to remember. You can save your progress as you go.</p>
+
+            <label style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }} htmlFor="experience-title">Experience title</label>
+            <input id="experience-title" style={inputStyle} value={experience.title} onChange={(event) => updateExperience({ title: event.target.value })} />
+
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "34px 0 14px" }}>
+              <div><h2 style={{ fontSize: 19, margin: 0 }}>Memory moments</h2><p style={{ color: "#8d7e8d", fontSize: 12, margin: "5px 0 0" }}>{memoryCount} {memoryCount === 1 ? "moment" : "moments"} added</p></div>
+              <button type="button" className="btn btn-quiet" onClick={addMemory}><Plus size={15} /> Add a moment</button>
+            </div>
+
+            {experience.memories.length === 0 && (
+              <div style={{ border: "1px dashed rgba(76,40,95,.24)", borderRadius: 18, padding: "30px 22px", textAlign: "center", background: "#fff" }}>
+                <ImagePlus size={28} color="#9a6680" />
+                <h3 style={{ margin: "12px 0 6px", fontSize: 16 }}>Your first memory goes here</h3>
+                <p style={{ color: "#8d7e8d", fontSize: 13, lineHeight: 1.6 }}>Add a favourite photo and a few words to make this experience personal.</p>
+                <button type="button" className="btn btn-primary" onClick={addMemory} style={{ marginTop: 10 }}><Plus size={15} /> Add your first moment</button>
+              </div>
+            )}
+
+            <div style={{ display: "grid", gap: 14 }}>
+              {experience.memories.map((memory, index) => (
+                <article key={memory.id} style={{ background: "#fff", border: "1px solid rgba(76,40,95,.1)", borderRadius: 18, padding: 16 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                    <strong style={{ fontSize: 13 }}>Moment {index + 1}</strong>
+                    <button type="button" onClick={() => removeMemory(memory.id)} aria-label={`Remove moment ${index + 1}`} style={{ border: 0, background: "transparent", color: "#a16b7f", cursor: "pointer" }}><Trash2 size={16} /></button>
+                  </div>
+                  <label style={{ display: "block", cursor: "pointer", borderRadius: 13, overflow: "hidden", background: "#f8f0f2", minHeight: 130, display: "grid", placeItems: "center" }}>
+                    {memory.image ? <img src={memory.image} alt={memory.caption || `Memory ${index + 1}`} style={{ width: "100%", maxHeight: 260, objectFit: "cover" }} /> : <span style={{ color: "#8d5576", fontSize: 13 }}><ImagePlus size={17} style={{ verticalAlign: "middle", marginRight: 7 }} /> Choose a photo</span>}
+                    <input type="file" accept="image/*" onChange={(event) => handleImage(memory.id, event.target.files?.[0])} style={{ display: "none" }} />
+                  </label>
+                  <label htmlFor={`caption-${memory.id}`} style={{ display: "block", fontSize: 12, fontWeight: 700, margin: "13px 0 7px" }}>A note for this moment</label>
+                  <textarea id={`caption-${memory.id}`} rows={2} value={memory.caption} onChange={(event) => updateMemory(memory.id, { caption: event.target.value })} placeholder="What makes this memory special?" style={{ ...inputStyle, resize: "vertical" }} />
+                </article>
+              ))}
+            </div>
+            {error && <p role="alert" style={{ color: "#a33d50", fontSize: 13, marginTop: 16 }}>{error}</p>}
+            <button type="button" className="btn btn-primary" onClick={saveDraft} style={{ marginTop: 22 }}><Save size={15} /> Save my progress</button>
+          </div>
+
+          <aside style={{ position: "sticky", top: 22 }}>
+            <div style={{ borderRadius: 24, padding: 20, background: "linear-gradient(145deg,#3c2944,#6e435c)", color: "#fff", boxShadow: "0 22px 55px rgba(55,32,57,.16)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+                <span style={{ fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: "#e7cbd8" }}>Live story preview</span>
+                <Eye size={17} color="#e7cbd8" />
+              </div>
+              <div style={{ minHeight: 330, borderRadius: 17, background: "linear-gradient(160deg,#f7e8e6,#e5cbd6)", color: "#49344a", padding: 18, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                <div><span style={{ fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: "#9a6680" }}>{occasionLabel}</span><h2 className="serif" style={{ fontSize: 32, lineHeight: 1.1, margin: "12px 0 5px" }}>{experience.title || "Your little story"}</h2><p style={{ fontSize: 13, color: "#725d72" }}>Made with love for {experience.recipient}</p></div>
+                {experience.memories[0]?.image ? <img src={experience.memories[0].image} alt="First memory preview" style={{ width: "100%", height: 150, objectFit: "cover", borderRadius: 13 }} /> : <div style={{ height: 150, border: "1px dashed rgba(73,52,74,.25)", borderRadius: 13, display: "grid", placeItems: "center", color: "#9a6680" }}><Heart size={28} /></div>}
+                <p style={{ fontFamily: "Georgia,serif", fontStyle: "italic", fontSize: 15, margin: "14px 0 0" }}>{experience.memories[0]?.caption || "A collection of moments to treasure."}</p>
+              </div>
+              <p style={{ color: "#eadbe4", fontSize: 12, lineHeight: 1.6, margin: "16px 2px 2px" }}>This preview updates as you edit. Publishing and shareable public pages will be connected after cloud storage and accounts are in place.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  );
+}
