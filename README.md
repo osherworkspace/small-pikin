@@ -7,9 +7,10 @@ Small Pikin is a platform for creating personalized, immersive digital experienc
 ## Routes
 
 - `/` — public marketing homepage
-- `/dashboard` — creator dashboard with saved browser drafts
+- `/auth` — email/password account creation, email verification and sign-in
+- `/dashboard` — authenticated creator dashboard backed by Neon Postgres
 - `/create` — choose an occasion and start an experience, including a couples' love story
-- `/create/editor` — add photos and captions, edit the title, preview and save a draft
+- `/create/editor` — add photos and captions, edit the title, preview and save to the cloud
 - `/s/demo` — interactive 3D gallery sample
 - `/s/[slug]` — shareable experience route foundation
 
@@ -24,6 +25,7 @@ Small Pikin is a platform for creating personalized, immersive digital experienc
 ## Getting started
 
 ```bash
+cp .env.example .env.local # fill in server secrets from Neon
 npm install
 npm run dev
 ```
@@ -32,7 +34,7 @@ Open http://localhost:3000.
 
 ## Current implementation status
 
-The marketing homepage and 3D gallery foundation are in place. The creator flow now supports:
+The marketing homepage and 3D gallery foundation are in place. Neon Auth, authenticated experience APIs, cloud database persistence and private object-storage upload/download signing are implemented. The creator flow now supports:
 - Choosing an occasion and naming the recipient
 - Creating a draft in the browser
 - Adding multiple memory moments
@@ -41,9 +43,9 @@ The marketing homepage and 3D gallery foundation are in place. The creator flow 
 - Seeing a live story preview
 - Saving and reopening drafts from the dashboard
 
-**Storage limitation:** drafts and image data are stored in the current browser's local storage. They are not synced across devices and may be cleared if browser data is removed. This is an early creator workflow, not production cloud storage.
+**Deployment configuration required:** set the server environment variables listed in `.env.example` in the hosting provider. Until those secrets are configured, cloud database and private photo operations return a setup error. The app has not yet been deployed or end-to-end tested.
 
-Not connected to the web app yet: account registration/login UI, server-side database integration, scalable media upload endpoints, public publishing, private share links, QR generation, payment/subscriptions and production privacy controls. The initial schema at `database/migrations/0001_initial_schema.sql` has been applied to the dedicated Neon database. Neon Auth email/password sign-in is enabled with email OTP verification required. The `small-pikin-media` object-storage bucket is private. App deployment and secret configuration are still required. The public share route remains a sample foundation until publishing is implemented.
+Still pending: partner invitations and acceptance workflow, memory deletion, public publishing, private share links, QR generation, payment/subscriptions, custom SMTP branding and production privacy review. The initial schema at `database/migrations/0001_initial_schema.sql` is applied to the dedicated Neon database. Neon Auth email/password sign-in is enabled with email OTP verification required. The `small-pikin-media` object-storage bucket is private. The public share route remains a sample foundation until publishing is implemented.
 
 ## Product principles
 
