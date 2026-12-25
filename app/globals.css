@@ -90,3 +90,23 @@ a { color:inherit; text-decoration:none; }
 /* Creator workspace */
 .editor-layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr); gap:34px; align-items:start; }
 @media(max-width:850px) { .editor-layout { grid-template-columns:1fr; } .editor-layout aside { position:static !important; } }
+
+/* Fauxeeyah birthday sample */
+.fauxeeyah-shell{background:#160f25}.fauxeeyah-experience{position:relative;height:calc(100vh - 82px);min-height:620px;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,#69405f 0%,#2a1a38 48%,#160f25 100%);color:#fff4e9}
+.fauxeeyah-welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 22px;background:radial-gradient(circle at 50% 45%,rgba(229,150,183,.18),transparent 38%),linear-gradient(160deg,#24172f,#54314f 58%,#1b1228)}
+.fauxeeyah-orbit{color:#f8d4b6;letter-spacing:.6em;font-size:19px;animation:fauxFloat 4s ease-in-out infinite}.fauxeeyah-kicker{margin-top:25px;color:#e9bfd0;font-size:10px;letter-spacing:.25em;text-transform:uppercase}
+.fauxeeyah-big-heart{font-size:82px;line-height:1.25;color:#f3a8c4;text-shadow:0 0 45px rgba(245,160,195,.55);animation:fauxPulse 2.4s ease-in-out infinite}
+.fauxeeyah-script{margin:10px 0 0;color:#f5c4d6;font:italic 24px Georgia,serif}.fauxeeyah-welcome h1{margin:2px 0 12px;font:600 clamp(48px,8vw,88px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:-.045em}
+.fauxeeyah-intro{max-width:420px;color:#e5d2dd;font-size:14px;line-height:1.8}.fauxeeyah-enter{margin-top:22px;padding:15px 26px;border:1px solid rgba(255,230,218,.5);border-radius:999px;color:#39213d;background:linear-gradient(110deg,#f7d9c2,#f0b8ce);font-weight:700;cursor:pointer;box-shadow:0 12px 35px rgba(0,0,0,.22)}
+.fauxeeyah-enter span{margin-left:10px}.fauxeeyah-foot{position:absolute;bottom:26px;color:#b99bad;font-size:9px;letter-spacing:.24em}.fauxeeyah-canvas{position:absolute;inset:0}
+.fauxeeyah-top{position:absolute;z-index:2;top:22px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;color:#f1ccda;font-size:10px;letter-spacing:.16em}
+.fauxeeyah-top button,.fauxeeyah-bottom button{border:1px solid rgba(255,235,225,.35);border-radius:999px;padding:11px 17px;color:#fff4ec;background:rgba(255,255,255,.09);cursor:pointer;backdrop-filter:blur(12px)}
+.fauxeeyah-bottom{position:absolute;z-index:2;left:6%;right:6%;bottom:45px;display:flex;justify-content:space-between;align-items:end;gap:20px;pointer-events:none}.fauxeeyah-bottom>*{pointer-events:auto}
+.fauxeeyah-bottom small{color:#e8b9cd;letter-spacing:.2em;font-size:9px}.fauxeeyah-bottom h2{margin:8px 0 4px;font:600 clamp(26px,4vw,42px) Georgia,serif}.fauxeeyah-bottom p{margin:0;color:#d5c2d2;font-size:12px}
+.fauxeeyah-hint{position:absolute;bottom:17px;left:0;right:0;text-align:center;color:#bda6bb;font-size:9px;letter-spacing:.18em;pointer-events:none}
+.fauxeeyah-letter-backdrop{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:22px;background:rgba(14,8,22,.68);backdrop-filter:blur(8px)}
+.fauxeeyah-letter{position:relative;width:min(480px,100%);padding:42px 34px;border:1px solid #e9c7c8;border-radius:22px;color:#50364e;background:linear-gradient(145deg,#fff2e6,#f6dce4);box-shadow:0 30px 90px rgba(0,0,0,.35)}
+.fauxeeyah-letter>div{color:#a76d88;font-size:10px;letter-spacing:.2em}.fauxeeyah-letter h2{font:600 32px Georgia,serif}.fauxeeyah-letter p{color:#725d70;font-size:14px;line-height:1.9}.fauxeeyah-letter strong{color:#86516e;font:italic 17px Georgia,serif}
+.fauxeeyah-close{position:absolute;top:12px;right:15px;border:0;background:none;color:#79556e;font-size:28px;cursor:pointer}
+@keyframes fauxPulse{50%{transform:scale(1.08)}}@keyframes fauxFloat{50%{transform:translateY(-9px)}}
+@media(max-width:650px){.fauxeeyah-experience{height:calc(100dvh - 72px);min-height:560px}.fauxeeyah-top{left:14px;right:14px;top:14px;font-size:8px}.fauxeeyah-top button{padding:9px 12px;font-size:11px}.fauxeeyah-bottom{left:18px;right:18px;bottom:52px;display:block}.fauxeeyah-bottom button{margin-top:12px}.fauxeeyah-hint{bottom:20px}}
