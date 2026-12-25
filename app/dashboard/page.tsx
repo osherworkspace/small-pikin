@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Plus, Sparkles, FolderHeart, Clock3, ExternalLink, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, Plus, Sparkles, FolderHeart, Clock3, ExternalLink, ArrowUpRight, LogOut } from "lucide-react";
+import { authClient } from "@/lib/auth/client";
 
 type Experience = {
   id: string;
@@ -22,38 +23,57 @@ const occasionNames: Record<string, string> = {
 
 export default function DashboardPage() {
   const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("small-pikin:experiences") || "[]") as Experience[];
-      setExperiences(saved.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
-    } catch {
-      setExperiences([]);
+    let active = true;
+    async function load() {
+      try {
+        const session = await authClient.getSession();
+        if (!active) return;
+        if (!session.data?.user) { setLoading(false); return; }
+        setUser({ name: session.data.user.name, email: session.data.user.email });
+        const response = await fetch("/api/experiences");
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Unable to load experiences.");
+        if (active) setExperiences(payload.experiences || []);
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : "Unable to load your dashboard.");
+      } finally { if (active) setLoading(false); }
     }
+    load();
+    return () => { active = false; };
   }, []);
+
+  async function signOut() {
+    await authClient.signOut();
+    window.location.href = "/";
+  }
 
   return (
     <main style={{ minHeight: "100vh", background: "#fffaf7" }}>
       <header className="container nav">
         <Link href="/" className="brand"><span className="brand-mark">s</span><span>small pikin<span style={{ color: "#b16e8d" }}>.</span></span></Link>
-        <Link href="/" className="btn btn-quiet"><ArrowLeft size={15} /> Back to home</Link>
+        <div style={{ display: "flex", gap: 9, alignItems: "center" }}><Link href="/" className="btn btn-quiet"><ArrowLeft size={15} /> Home</Link>{user && <button type="button" onClick={signOut} className="btn btn-quiet"><LogOut size={14}/> Sign out</button>}</div>
       </header>
       <section className="container" style={{ padding: "58px 0 80px" }}>
         <div className="eyebrow">Your creative space</div>
-        <h1 className="serif" style={{ fontSize: "clamp(38px,5vw,58px)", margin: "14px 0 10px" }}>Welcome to your little world.</h1>
+        <h1 className="serif" style={{ fontSize: "clamp(38px,5vw,58px)", margin: "14px 0 10px" }}>{user ? `Welcome, ${user.name || user.email || "creator"}.` : "Your little world awaits."}</h1>
         <p style={{ color: "#827789", maxWidth: 540, lineHeight: 1.7 }}>Every experience begins with a person, a story, and a few moments worth keeping. Save your love story, celebrate your people, and return to your memories whenever you like.</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 26 }}>
-          <Link href="/create" className="btn btn-primary"><Plus size={16} /> Create an experience</Link>
+          {user && <Link href="/create" className="btn btn-primary"><Plus size={16} /> Create an experience</Link>}{!user && <Link href="/auth" className="btn btn-primary">Sign in or create account</Link>}
           <a href="https://github.com/osherworkspace/small-pikin" target="_blank" rel="noreferrer" className="btn btn-quiet"><ExternalLink size={15} /> Project repository</a>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 15, marginTop: 44 }}>
+        {loading && <p style={{ color: "#827789", marginTop: 28 }}>Loading your private memories…</p>}{error && <p role="alert" style={{ color: "#a33d50", marginTop: 20 }}>{error}</p>}{!user && !loading && <p style={{ color: "#827789", marginTop: 22 }}>Sign in to see your saved experiences and keep them synced with your account.</p>}{user && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 15, marginTop: 44 }}>
           <div className="feature-card"><FolderHeart color="#9a6680" /><div style={{ fontSize: 28, fontWeight: 700, marginTop: 18 }}>{experiences.length}</div><strong>Saved experiences</strong><p>Your drafts saved in this browser.</p></div>
           <div className="feature-card"><Sparkles color="#9a6680" /><div style={{ fontSize: 28, fontWeight: 700, marginTop: 18 }}>{experiences.reduce((total, item) => total + item.memories.length, 0)}</div><strong>Memory moments</strong><p>Photos and notes added to your stories.</p></div>
           <div className="feature-card"><Clock3 color="#9a6680" /><div style={{ fontSize: 28, fontWeight: 700, marginTop: 18 }}>Anytime</div><strong>Your next story</strong><p>Pick up a draft or start something new.</p></div>
-        </div>
+        </div>}
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: "48px 0 16px" }}>
+        {user && <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: "48px 0 16px" }}>
           <div><h2 className="serif" style={{ fontSize: 30, margin: 0 }}>Your experiences</h2><p style={{ color: "#827789", fontSize: 13, margin: "6px 0 0" }}>Continue where your imagination left off.</p></div>
           <span style={{ color: "#9a6680", fontSize: 12 }}>{experiences.length} {experiences.length === 1 ? "draft" : "drafts"}</span>
         </div>
@@ -82,7 +102,7 @@ export default function DashboardPage() {
             ))}
           </div>
         )}
-        <p style={{ color: "#9a8d9b", fontSize: 11, marginTop: 26, lineHeight: 1.6 }}>Drafts are currently stored in this browser only. Sign-in, secure cloud storage, and publishing will be added before public launch.</p>
+        }
       </section>
     </main>
   );
